@@ -1,0 +1,59 @@
+ARG ROS_DISTRO=jazzy
+
+FROM ros:${ROS_DISTRO}-ros-base
+
+ARG UID
+ARG GID
+ARG USERNAME
+ARG GROUPNAME
+ARG PASSWORD
+
+# This is needed for jazzy (Ubuntu 24.04).
+# Ubuntu 24.04 base image includes a default user 'ubuntu' (uid: 1000, gid: 1000).
+# Delete it to avoid conflicts with the user we are creating.
+# check the following discussions:
+# https://github.com/osrf/docker_images/issues/795
+# https://askubuntu.com/questions/1513927/ubuntu-24-04-docker-images-now-includes-user-ubuntu-with-uid-gid-1000
+RUN if [ "${ROS_DISTRO}" = "jazzy" ]; then userdel ubuntu -r; fi
+
+RUN apt update
+RUN apt install x11-apps -y
+RUN apt install mesa-utils -y
+RUN apt install ros-${ROS_DISTRO}-desktop -y
+RUN apt install ros-${ROS_DISTRO}-ros-gz -y
+RUN apt install ros-${ROS_DISTRO}-cartographer -y
+RUN apt install ros-${ROS_DISTRO}-cartographer-ros -y
+RUN apt install ros-${ROS_DISTRO}-navigation2 -y
+RUN apt install ros-${ROS_DISTRO}-nav2-bringup -y
+RUN apt install ros-${ROS_DISTRO}-dynamixel-sdk -y
+RUN apt install ros-${ROS_DISTRO}-turtlebot3* -y
+RUN apt install vim -y
+RUN apt install net-tools -y
+
+RUN apt install python3-pip -y
+RUN apt install nano -y
+
+# PyTorch (CUDA 12.1対応), Ultralytics, Numpy<2 のインストール
+# システム全体に入れるため、ユーザー作成・切り替え前に実行します
+RUN pip3 install --default-timeout=1000 torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121 --break-system-packages
+RUN pip install --default-timeout=1000 --break-system-packages --ignore-installed "numpy<2" ultralytics lapx
+
+
+#RUN groupadd ${GROUPNAME} --gid ${GID} && \
+#    useradd ${USERNAME} --uid ${UID} --gid ${GID} --create-home --shell /bin/bash
+RUN groupadd -g ${GID} ${GROUPNAME} && \
+    useradd -m -s /bin/bash -u ${UID} -g ${GID} -G sudo ${USERNAME} && \
+    echo ${USERNAME}:${PASSWORD} | chpasswd && \
+    echo "${USERNAME}   ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# RUN echo "# for ROS2" >> /home/user/.bashrc # user作成時に/home/user/.bashrcが作られるためパスを修正
+RUN echo "# for ROS2" >> /home/${USERNAME}/.bashrc
+RUN echo "LOCAL_IP=`hostname -I | cut -d' ' -f1`    # IP address" >> /home/${USERNAME}/.bashrc
+RUN echo "echo LOCAL_IP=${LOCAL_IP}" >> /home/${USERNAME}/.bashrc
+RUN echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> /home/${USERNAME}/.bashrc
+#RUN echo "source /home/user/ros2_ws/install/local_setup.bash" >> /home/user/.bashrc
+RUN echo "export TURTLEBOT3_MODEL=burger" >> /home/${USERNAME}/.bashrc
+RUN echo "env | grep ROS" >> /home/${USERNAME}/.bashrc
+
+USER ${USERNAME}
+WORKDIR /home/${USERNAME}/ros2_ws/
