@@ -34,6 +34,7 @@ sudo apt install terminator
 └── ros2_jazzy_ws/
     ├── Dockerfile.dev
     ├── compose.yml
+    ├── robot_c1.launch.py
     └── src/
        　├── package_name/
        　│   ├── package_name/
