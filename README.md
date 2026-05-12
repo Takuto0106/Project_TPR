@@ -12,7 +12,7 @@
 * **実行環境**: Dockerコンテナ (Ubuntu 24.04, ROS 2 Jazzy)
 
 #### サポートマシン
-* **スペック**: CPU Intel Core i9-14900KF / GPU NVIDIA GeForce RTX 3060
+* **スペック**: CPU Intel Core i9-14900KF / GPU NVIDIA GeForce RTX 3060（ubuntu 24.04）
 * **実行環境**: Dockerコンテナ (Ubuntu 24.04, ROS 2 Jazzy)
 
 #### ターミナル
