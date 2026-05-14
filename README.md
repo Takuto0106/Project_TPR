@@ -16,7 +16,7 @@
 * **実行環境**: Dockerコンテナ (Ubuntu 24.04, ROS 2 Jazzy)
 
 #### ターミナル
-ロボットとサポートマシン両方に、以下のコマンドを実行してターミナルをインストール
+サポートマシンに、以下のコマンドを実行してターミナルをインストール(入っていれば不要)
 ```bash
 sudo apt update
 sudo apt install terminator
